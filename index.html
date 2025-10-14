@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🌱 Questionnaire – Réflexion et Valeurs</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f5f5;
+      color: #333;
+      max-width: 700px;
+      margin: 40px auto;
+      padding: 20px;
+      border-radius: 10px;
+      background-color: white;
+      box-shadow: 0 0 15px rgba(0,0,0,0.1);
+    }
+    h1, h2 {
+      text-align: center;
+      color: #2c3e50;
+    }
+    .question {
+      margin: 20px 0;
+      padding: 10px;
+      border-bottom: 1px solid #ddd;
+    }
+    .answers label {
+      display: block;
+      margin: 8px 0;
+      cursor: pointer;
+    }
+    button {
+      display: block;
+      margin: 30px auto;
+      background-color: #27ae60;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+    button:hover {
+      background-color: #2ecc71;
+    }
+    #result {
+      margin-top: 30px;
+      padding: 20px;
+      background: #ecf0f1;
+      border-radius: 8px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <h1>🌱 Questionnaire – Réflexion et Valeurs</h1>
+
+  <form id="quizForm"></form>
+
+  <button type="button" onclick="submitQuiz()">Voir mes réponses</button>
+
+  <div id="result"></div>
+
+  <script>
+    const questions = [
+      {section: "Les valeurs", q: "Quand tu prends une décision importante, tu te bases surtout sur :", a:["Tes émotions","Tes principes","Les opinions des autres"]},
+      {q: "Pour toi, la réussite se mesure surtout par :", a:["Le bien-être intérieur","La reconnaissance sociale","Le confort matériel"]},
+      {q: "Si tu vois une injustice, tu as tendance à :", a:["T’impliquer activement","En parler mais sans agir directement","Fermer les yeux pour éviter les complications"]},
+      {q: "L’honnêteté, c’est :", a:["Dire la vérité, même quand ça dérange","Choisir ses mots pour ne pas blesser","Éviter les conflits, quitte à taire certaines choses"]},
+      {q: "Ce qui guide le plus tes choix de vie :", a:["La liberté","La sécurité","L’amour"]},
+      {section: "L’amitié", q: "Dans une amitié, ce que tu recherches avant tout :", a:["La loyauté","Le rire et la légèreté","Le soutien dans les moments difficiles"]},
+      {q: "Quand un ami te déçoit :", a:["Tu t’éloignes sans rancune","Tu veux en discuter","Tu coupes complètement le lien"]},
+      {q: "Un vrai ami, c’est :", a:["Quelqu’un qui te dit ce que tu veux entendre","Quelqu’un qui te confronte quand il le faut","Quelqu’un qui est toujours présent, peu importe le contexte"]},
+      {q: "Avec le temps, ton cercle d’amis :", a:["S’est agrandi","S’est resserré","A complètement changé"]},
+      {q: "Tu préfères des amitiés :", a:["Profondes, même peu nombreuses","Diverses et spontanées","Distantes mais sans tension"]},
+      {section: "Le travail", q: "Au travail, ce qui compte le plus pour toi :", a:["Le sens de ce que tu fais","La stabilité financière","L’ambiance et les relations humaines"]},
+      {q: "Face au stress professionnel :", a:["Tu cherches à comprendre la source","Tu avances sans trop réfléchir","Tu prends du recul pour souffler"]},
+      {q: "Ton rapport à la hiérarchie :", a:["Tu respectes mais n’idéalises pas","Tu remets souvent en question l’autorité","Tu préfères suivre les règles sans trop discuter"]},
+      {q: "Ce qui te motive à te lever chaque matin :", a:["L’envie d’évoluer","Le besoin de stabilité","Les gens avec qui tu travailles"]},
+      {q: "Si tu pouvais changer un aspect du monde du travail :", a:["Le manque d’humanité","L’injustice salariale","Le rythme effréné"]},
+      {section: "La famille", q: "Dans ta famille, tu es plutôt :", a:["Le pilier","Le médiateur","Le discret observateur"]},
+      {q: "Pour toi, la famille, c’est :", a:["Un ancrage essentiel","Un lien à entretenir avec équilibre","Un concept qui peut évoluer"]},
+      {q: "En cas de conflit familial :", a:["Tu affrontes la situation","Tu cherches à calmer les choses","Tu préfères t’éloigner un moment"]},
+      {q: "Le plus grand cadeau d’une famille :", a:["Le sentiment d’appartenance","Le pardon","Les souvenirs partagés"]},
+      {q: "Si ton mode de vie ne plaît pas à ta famille :", a:["Tu restes fidèle à toi-même","Tu cherches un compromis","Tu modifies certains aspects pour préserver la paix"]},
+      {section: "L’évolution", q: "Pour toi, évoluer, c’est :", a:["Devenir plus conscient de soi","Changer de cadre de vie","Se détacher du passé"]},
+      {q: "Le plus grand frein à ton évolution :", a:["La peur de l’échec","Le regard des autres","Le manque de direction"]},
+      {q: "Tu apprends surtout :", a:["Par l’expérience","Par l’observation","Par les lectures et les échanges"]},
+      {q: "Quand tu regardes ton parcours :", a:["Tu es reconnaissant","Tu es critique mais lucide","Tu ressens un mélange de fierté et de nostalgie"]},
+      {q: "Ton prochain grand changement, tu l’imagines comme :", a:["Une mue tranquille","Une renaissance totale","Une suite logique de ton chemin"]}
+    ];
+
+    const form = document.getElementById('quizForm');
+
+    questions.forEach((item, i) => {
+      if (item.section) {
+        const sectionTitle = document.createElement('h2');
+        sectionTitle.textContent = item.section;
+        form.appendChild(sectionTitle);
+      }
+
+      const div = document.createElement('div');
+      div.className = 'question';
+      div.innerHTML = `<p><strong>${i+1}. ${item.q}</strong></p>`;
+      
+      const answersDiv = document.createElement('div');
+      answersDiv.className = 'answers';
+      item.a.forEach((ans, j) => {
+        answersDiv.innerHTML += `
+          <label>
+            <input type="radio" name="q${i}" value="${ans}" required> ${String.fromCharCode(65+j)}) ${ans}
+          </label>`;
+      });
+
+      div.appendChild(answersDiv);
+      form.appendChild(div);
+    });
+
+    function submitQuiz() {
+      const answers = [];
+      questions.forEach((item, i) => {
+        const choice = document.querySelector(`input[name="q${i}"]:checked`);
+        if (choice) answers.push(`${i+1}. ${choice.value}`);
+      });
+
+      if (answers.length < questions.length) {
+        alert("Merci de répondre à toutes les questions avant de valider.");
+        return;
+      }
+
+      const resultDiv = document.getElementById('result');
+      resultDiv.style.display = 'block';
+      resultDiv.innerHTML = "<h2>🧭 Tes réponses</h2><ul>" + answers.map(a => `<li>${a}</li>`).join('') + "</ul>";
+      window.scrollTo({top: document.body.scrollHeight, behavior: 'smooth'});
+    }
+  </script>
+</body>
+</html>
